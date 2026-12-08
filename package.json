@@ -84,6 +84,10 @@
     "external-editor": {
       "tmp": "0.2.7"
     },
-    "cross-spawn": "7.1.1"
+    "cross-spawn": "7.1.1",
+    "glob": "14.0.6",
+    "terser": "5.51.3",
+    "ws@7": "7.5.14",
+    "ws@8": "8.23.0"
   }
 }
