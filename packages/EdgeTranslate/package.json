@@ -62,7 +62,7 @@
   "dependencies": {
     "@commitlint/cli": "21.2.4",
     "@edge_translate/translators": "^0.1.4",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.0",
     "jest-environment-jsdom": "30.5.2",
     "lucide-preact": "^1.61.0",
     "pdfjs-dist": "^5.4.54",
