@@ -13,6 +13,7 @@ export default class draggable {
         /* draggable part */
         // flag if the element is dragging
         this.dragging = false;
+        this.activePointerId = null;
         // store some drag status value
         this.store = {};
         // store the drag bounds setting
@@ -38,7 +39,7 @@ export default class draggable {
         this.dragHandler = (e) => {
             this.drag(e);
         };
-        this.targetElement.addEventListener("mousedown", this.dragStartHandler);
+        this.targetElement.addEventListener("pointerdown", this.dragStartHandler);
     }
 
     /**
@@ -73,7 +74,9 @@ export default class draggable {
      */
     dragStart(e) {
         if (e.target.getAttribute("class") === "resizable-div") return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         this.dragging = true;
+        this.activePointerId = e.pointerId !== undefined ? e.pointerId : null;
         // store the start css translate value. [x,y]
         this.store.startTranslate = [];
         // store the start mouse absolute position. [x,y]
@@ -108,10 +111,17 @@ export default class draggable {
 
         // store the current translate value
         this.store.currentTranslate = this.store.startTranslate;
+        this.store.targetSize = [
+            this.targetElement.offsetWidth,
+            this.targetElement.offsetHeight,
+        ];
 
         if (this.dragging) {
             e.preventDefault();
-            this.options.container.addEventListener("mousemove", this.dragHandler);
+            if (this.activePointerId !== null && typeof this.targetElement.setPointerCapture === "function") {
+                try { this.targetElement.setPointerCapture(this.activePointerId); } catch {}
+            }
+            this.options.container.addEventListener("pointermove", this.dragHandler);
         }
     }
 
@@ -122,6 +132,10 @@ export default class draggable {
      * @param {event} e the mouse move event
      */
     drag(e) {
+        if (!this.dragging) return;
+        if (this.activePointerId !== null && e.pointerId !== undefined && e.pointerId !== this.activePointerId) {
+            return;
+        }
         e.preventDefault();
         let delta = [e.pageX - this.store.startMouse[0], e.pageY - this.store.startMouse[1]];
         // calculate the current translate value
@@ -129,11 +143,13 @@ export default class draggable {
             delta[0] + this.store.startTranslate[0],
             delta[1] + this.store.startTranslate[1],
         ];
-        // update right and bottom value. cause the size of the target value might change
-        this.store.startElement.right =
-            this.store.startElement.left + this.targetElement.offsetWidth;
-        this.store.startElement.bottom =
-            this.store.startElement.top + this.targetElement.offsetHeight;
+        // use cached dimensions from dragStart to avoid layout thrashing on mousemove
+        const [width, height] = this.store.targetSize || [
+            this.targetElement.offsetWidth,
+            this.targetElement.offsetHeight,
+        ];
+        this.store.startElement.right = this.store.startElement.left + width;
+        this.store.startElement.bottom = this.store.startElement.top + height;
         // calculate the distance between the bounds and the current element position
         let boundsDistance = {
             left: this.bounds.left - (delta[0] + this.store.startElement.left),
@@ -202,17 +218,31 @@ export default class draggable {
      */
     dragEnd() {
         this.dragEndHandler = (e) => {
-            if (this.dragging) {
-                this.dragging = false;
-                this.options.container.removeEventListener("mousemove", this.dragHandler);
-                if (this.handlers.dragEnd)
-                    this.handlers.dragEnd({
-                        inputEvent: e,
-                        translate: [this.store.currentTranslate[0], this.store.currentTranslate[1]],
-                    }); // deep copy
+            if (!this.dragging) return;
+            if (this.activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== this.activePointerId) {
+                return;
+            }
+            this.dragging = false;
+            if (this.activePointerId !== null && typeof this.targetElement.releasePointerCapture === "function") {
+                try { this.targetElement.releasePointerCapture(this.activePointerId); } catch {}
+            }
+            this.activePointerId = null;
+            this.options.container.removeEventListener("pointermove", this.dragHandler);
+            if (this.handlers.dragEnd && this.store.currentTranslate) {
+                this.handlers.dragEnd({
+                    inputEvent: e,
+                    translate: [this.store.currentTranslate[0], this.store.currentTranslate[1]],
+                }); // deep copy
             }
         };
-        this.options.container.addEventListener("mouseup", this.dragEndHandler);
+        this.options.container.addEventListener("pointerup", this.dragEndHandler);
+        this.options.container.addEventListener("pointercancel", this.dragEndHandler);
+        this.targetElement.addEventListener("pointerup", this.dragEndHandler);
+        this.targetElement.addEventListener("pointercancel", this.dragEndHandler);
+        this.targetElement.addEventListener("lostpointercapture", this.dragEndHandler);
+        if (typeof window !== "undefined") {
+            window.addEventListener("blur", this.dragEndHandler);
+        }
     }
 
     /**
@@ -300,10 +330,19 @@ export default class draggable {
     }
 
     destroy() {
-        this.targetElement.removeEventListener("mousedown", this.dragStartHandler);
+        this.targetElement.removeEventListener("pointerdown", this.dragStartHandler);
+        this.targetElement.removeEventListener("pointerup", this.dragEndHandler);
+        this.targetElement.removeEventListener("pointercancel", this.dragEndHandler);
+        this.targetElement.removeEventListener("lostpointercapture", this.dragEndHandler);
         if (this.dragEndHandler) {
-            this.options.container.removeEventListener("mouseup", this.dragEndHandler);
+            this.options.container.removeEventListener("pointerup", this.dragEndHandler);
+            this.options.container.removeEventListener("pointercancel", this.dragEndHandler);
+            if (typeof window !== "undefined") {
+                window.removeEventListener("blur", this.dragEndHandler);
+            }
         }
-        this.options.container.removeEventListener("mousemove", this.dragHandler);
+        this.options.container.removeEventListener("pointermove", this.dragHandler);
+        this.activePointerId = null;
+        this.dragging = false;
     }
 }

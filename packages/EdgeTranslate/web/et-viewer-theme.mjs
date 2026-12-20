@@ -1,5 +1,46 @@
 // Theme and page-theme management for PDF.js viewer (EdgeTranslate overlay)
 
+const hasSyncStorage = () => {
+  try {
+    return typeof chrome !== 'undefined' && !!chrome.storage?.sync;
+  } catch {
+    return false;
+  }
+};
+
+const normalizeStoredThemeMode = (appearance) => {
+  const mode = appearance?.ThemeMode;
+  if (mode === 'auto' || mode === 'light' || mode === 'dark') return mode;
+  if (typeof appearance?.DarkMode === 'boolean') return appearance.DarkMode ? 'dark' : 'light';
+  return 'auto';
+};
+
+const readLocalViewerTheme = () => {
+  try {
+    const val = localStorage.getItem('et_viewer_theme');
+    return (val === 'dark' || val === 'light') ? val : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeLocalViewerTheme = (mode) => {
+  try {
+    if (mode === 'dark' || mode === 'light') localStorage.setItem('et_viewer_theme', mode);
+    else localStorage.removeItem('et_viewer_theme');
+  } catch {}
+};
+
+const writeSyncAppearance = (mode) => {
+  if (!hasSyncStorage()) return;
+  try {
+    const payload = mode === 'auto'
+      ? { ThemeMode: 'auto' }
+      : { ThemeMode: mode, DarkMode: mode === 'dark' };
+    chrome.storage.sync.set({ Appearance: payload });
+  } catch {}
+};
+
 const prefersDark = () => {
   try {
     const m = matchMedia('(prefers-color-scheme: dark)');
@@ -11,9 +52,8 @@ const prefersDark = () => {
 
 export function applyEarlyThemeFromStorageAndSystem() {
   try {
-    let explicit = null;
-    try { explicit = localStorage.getItem('et_viewer_theme'); } catch {}
-    const mode = (explicit === 'dark' || explicit === 'light') ? explicit : (prefersDark() ? 'dark' : 'light');
+    const explicit = readLocalViewerTheme();
+    const mode = explicit || (prefersDark() ? 'dark' : 'light');
 
     const prefsRaw = localStorage.getItem('pdfjs.preferences');
     let prefsObj = {};
@@ -24,8 +64,9 @@ export function applyEarlyThemeFromStorageAndSystem() {
     document.documentElement.style.colorScheme = mode;
     document.documentElement.setAttribute('data-theme', mode);
 
-    if (!(explicit === 'dark' || explicit === 'light')) {
+    if (!explicit) {
       const onSchemeChange = () => {
+        if (readLocalViewerTheme()) return;
         const m = prefersDark() ? 'dark' : 'light';
         document.documentElement.style.colorScheme = m;
         document.documentElement.setAttribute('data-theme', m);
@@ -68,10 +109,9 @@ export function setupThemeToggle() {
   if (!btn || !menu || !btnAuto || !btnLight || !btnDark) return false;
 
   const setExplicit = (mode) => {
-    try {
-      if (mode === null) localStorage.removeItem('et_viewer_theme');
-      else localStorage.setItem('et_viewer_theme', mode);
-    } catch {}
+    const nextMode = mode === 'dark' || mode === 'light' ? mode : 'auto';
+    writeLocalViewerTheme(nextMode);
+    writeSyncAppearance(nextMode);
   };
 
   const applyTheme = (mode) => {
@@ -101,17 +141,20 @@ export function setupThemeToggle() {
     if (mode === 'dark') btnDark.classList.add('toggled');
   };
 
-  const syncFromStorageOrSystem = () => {
-    let explicit = null;
-    try { explicit = localStorage.getItem('et_viewer_theme'); } catch {}
-    if (explicit === 'dark' || explicit === 'light') {
-      applyTheme(explicit);
-      markActive(explicit);
+  const applyThemeMode = (themeMode) => {
+    if (themeMode === 'dark' || themeMode === 'light') {
+      applyTheme(themeMode);
+      markActive(themeMode);
     } else {
       const sys = computeSystem();
       applyTheme(sys);
       markActive('auto');
     }
+  };
+
+  const syncFromStorageOrSystem = () => {
+    const explicit = readLocalViewerTheme();
+    applyThemeMode(explicit || 'auto');
   };
 
   const hideOtherMenus = () => {
@@ -144,13 +187,34 @@ export function setupThemeToggle() {
     if (menu.classList.contains('hidden')) openMenu(); else closeMenu();
   };
 
-  // Init
+  // Init from local cache first, then reconcile with shared chrome.storage.sync Appearance.
+  let effectiveThemeMode = readLocalViewerTheme() || 'auto';
   syncFromStorageOrSystem();
+  if (hasSyncStorage()) {
+    try {
+      chrome.storage.sync.get(['Appearance'], (result) => {
+        if (chrome.runtime?.lastError) return;
+        // Preserve a legacy local viewer preference when sync Appearance has never been set.
+        if (!result?.Appearance) return;
+        const themeMode = normalizeStoredThemeMode(result.Appearance);
+        effectiveThemeMode = themeMode;
+        writeLocalViewerTheme(themeMode);
+        applyThemeMode(themeMode);
+      });
+      chrome.storage.onChanged?.addListener((changes, area) => {
+        if (area !== 'sync' || !changes.Appearance) return;
+        const themeMode = normalizeStoredThemeMode(changes.Appearance.newValue);
+        effectiveThemeMode = themeMode;
+        writeLocalViewerTheme(themeMode);
+        applyThemeMode(themeMode);
+      });
+    } catch {}
+  }
 
   btn.addEventListener('click', toggleMenu);
-  btnAuto.addEventListener('click', () => { setExplicit(null); syncFromStorageOrSystem(); });
-  btnLight.addEventListener('click', () => { setExplicit('light'); syncFromStorageOrSystem(); });
-  btnDark.addEventListener('click', () => { setExplicit('dark'); syncFromStorageOrSystem(); });
+  btnAuto.addEventListener('click', () => { effectiveThemeMode = 'auto'; setExplicit('auto'); applyThemeMode('auto'); });
+  btnLight.addEventListener('click', () => { effectiveThemeMode = 'light'; setExplicit('light'); applyThemeMode('light'); });
+  btnDark.addEventListener('click', () => { effectiveThemeMode = 'dark'; setExplicit('dark'); applyThemeMode('dark'); });
 
   const setPageThemeVisual = (mode) => {
     for (const el of [pageAuto, pageLight, pageDark]) el && el.classList.remove('toggled');
@@ -183,10 +247,8 @@ export function setupThemeToggle() {
   } catch {}
 
   const onSchemeChange = () => {
-    let explicit = null;
-    try { explicit = localStorage.getItem('et_viewer_theme'); } catch {}
-    if (explicit !== 'dark' && explicit !== 'light') {
-      syncFromStorageOrSystem();
+    if (effectiveThemeMode === 'auto') {
+      applyThemeMode('auto');
     }
     try {
       const pagePref = localStorage.getItem('et_page_theme');

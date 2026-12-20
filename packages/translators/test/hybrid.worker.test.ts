@@ -1,3 +1,6 @@
+/**
+ * @jest-environment node
+ */
 import HybridTranslator from "../src/translators/hybrid";
 
 describe("hybrid translator MV3 service worker initialization", () => {

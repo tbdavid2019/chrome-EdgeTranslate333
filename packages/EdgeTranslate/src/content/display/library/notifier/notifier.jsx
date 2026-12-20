@@ -13,8 +13,12 @@ import { CircleCheck as SuccessIcon, Info as InfoIcon, TriangleAlert as WarningI
  * @returns {h.JSX.Element} element
  */
 export default function NotifierTemplate(props) {
+    const isUrgent = props.type === "error" || props.type === "warning";
+    const showClose = Boolean(props.closeIcon || props.duration <= 0);
     return (
         <div
+            role={isUrgent ? "alert" : "status"}
+            aria-live={isUrgent ? "assertive" : "polite"}
             class={`edge-translate-notifier-item edge-translate-notifier-show-animation edge-translate-notifier-${props.type}`}
         >
             <div class="edge-translate-notifier-icon">
@@ -27,13 +31,15 @@ export default function NotifierTemplate(props) {
                 <div class="edge-translate-notifier-title">{props.title}</div>
                 <div class="edge-translate-notifier-detail">{props.detail}</div>
             </div>
-            <button
-                type="button"
-                class="edge-translate-notifier-close"
-                aria-label={chrome.i18n.getMessage("Close")}
-            >
-                {(props.closeIcon || props.duration <= 0) && <CloseIcon aria-hidden="true" />}
-            </button>
+            {showClose && (
+                <button
+                    type="button"
+                    class="edge-translate-notifier-close"
+                    aria-label={chrome.i18n.getMessage("Close")}
+                >
+                    <CloseIcon aria-hidden="true" />
+                </button>
+            )}
         </div>
     );
 }

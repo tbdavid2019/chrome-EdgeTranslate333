@@ -48,6 +48,10 @@ window.onload = function () {
     if (darkModeToggle) {
       darkModeToggle.checked = state.isDark;
       darkModeToggle.indeterminate = state.themeMode === "auto";
+      darkModeToggle.setAttribute(
+        "aria-checked",
+        state.themeMode === "auto" ? "mixed" : String(state.isDark),
+      );
       darkModeToggle.title =
         state.themeMode === "auto"
           ? chrome.i18n.getMessage("ThemeModeAuto")
@@ -250,19 +254,34 @@ function addEventListener() {
  */
 function translateSubmit(event) {
   event.preventDefault();
-  let content = document.getElementById("translate_input").value;
+  const inputEl = document.getElementById("translate_input");
+  const hintEl = document.getElementById("hint_message");
+  let content = inputEl.value;
   if (content.replace(/\s*/, "") !== "") {
-    // 判断值是否为
-    document.getElementById("hint_message").style.display = "none";
+    hintEl.style.display = "none";
+    inputEl.removeAttribute("aria-invalid");
 
     // send message to background to translate content
-    channel.request("translate", { text: content }).then(() => {
-      setTimeout(() => {
-        window.close(); // 展示结束后关闭option页面
-      }, 0);
-    });
-  } // 提示输入的内容是
-  else document.getElementById("hint_message").style.display = "inline";
+    channel
+      .request("translate", { text: content })
+      .then(() => {
+        setTimeout(() => {
+          window.close(); // 展示结束后关闭option页面
+        }, 0);
+      })
+      .catch((error) => {
+        hintEl.textContent =
+          (error && error.message) ||
+          chrome.i18n.getMessage("TranslateError") ||
+          "Translation failed. Please try again.";
+        hintEl.style.display = "inline";
+        inputEl.setAttribute("aria-invalid", "true");
+      });
+  } else {
+    hintEl.textContent = chrome.i18n.getMessage("InputHint");
+    hintEl.style.display = "inline";
+    inputEl.setAttribute("aria-invalid", "true");
+  }
 }
 
 /**
@@ -313,14 +332,14 @@ function settingSwitch() {
  */
 function showSourceTarget() {
   let inputElement = document.getElementById("translate_input");
-  let sourceLanguageString =
-    sourceLanguage.options[sourceLanguage.selectedIndex].text;
-  let targetLanguageString =
-    targetLanguage.options[targetLanguage.selectedIndex].text;
-  if (
-    sourceLanguage.options[sourceLanguage.selectedIndex].value === "auto" ||
-    !mutualTranslate.checked
-  ) {
+  const sourceOption = sourceLanguage.options[sourceLanguage.selectedIndex];
+  const targetOption = targetLanguage.options[targetLanguage.selectedIndex];
+  if (!sourceOption || !targetOption) {
+    return;
+  }
+  let sourceLanguageString = sourceOption.text;
+  let targetLanguageString = targetOption.text;
+  if (sourceOption.value === "auto" || !mutualTranslate.checked) {
     inputElement.placeholder = `${sourceLanguageString} ==> ${targetLanguageString}`;
   } else {
     inputElement.placeholder = `${sourceLanguageString} <=> ${targetLanguageString}`;

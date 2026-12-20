@@ -167,9 +167,9 @@ const Menu = styled.ul`
     box-shadow: ${(props) =>
         props.theme?.isDark
             ? "0 12px 30px rgba(0, 0, 0, 0.35)"
-            : "0 12px 28px rgba(84, 84, 100, 0.12)"};
+            : "0 12px 28px rgba(43, 37, 26, 0.14)"};
 `;
-const Title = styled.a`
+const Title = styled.button`
     display: flex;
     align-items: center;
     margin-bottom: 0;
@@ -249,13 +249,7 @@ const Item = styled.li`
     -ms-user-select: none;
     user-select: none;
     &:focus-visible { outline: 2px solid ${(props) => props.theme?.isDark ? colors.saffron : colors.deepBlue}; outline-offset: -2px; }
-    -webkit-transition: color 0.3s linear, background-color 0.3s linear;
     transition: color 0.3s linear, background-color 0.3s linear;
-    transition: color 0.3s linear, background-color 0.3s linear;
-    transition-property: color, background-color;
-    transition-duration: 0.3s, 0.3s;
-    transition-timing-function: linear, linear;
-    transition-delay: 0s, 0s;
     ${(props) => (props.active ? ActiveStyle : InActiveStyle)}
 `;
 /**

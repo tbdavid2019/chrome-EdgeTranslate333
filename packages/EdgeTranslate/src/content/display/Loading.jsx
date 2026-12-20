@@ -9,7 +9,8 @@ import { translationColors as colors } from "common/scripts/uiTheme.js";
 export default function Loading() {
     const loadingElRef = useRef();
     useEffect(() => {
-        const wrapperElement = loadingElRef.current.parentElement.parentElement;
+        const wrapperElement = loadingElRef.current?.parentElement?.parentElement;
+        if (!wrapperElement) return undefined;
         wrapperElement.classList.add(ContentWrapperCenterClassName);
         return () => wrapperElement.classList.remove(ContentWrapperCenterClassName);
     }, []);

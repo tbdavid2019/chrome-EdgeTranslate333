@@ -88,7 +88,7 @@ class Channel {
                         return true;
                     }
                     default:
-                        console.error(`Unknown message type: ${message.type}`);
+                        console.error(`Unknown message type: ${parsed.type}`);
                         break;
                 }
                 return;

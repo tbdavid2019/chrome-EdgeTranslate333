@@ -74,14 +74,13 @@ animation-duration = 400ms;
 	border: 0;
 	padding: 4px;
 	background: transparent;
-	color: inherit;
 	font-size: 16px;
 	margin-left: 12px;
 	position: relative;
 	top: 6px;
 	color: #655a43;
 
-	:hover {
+	&:hover {
 		color: #2b251a;
 	}
 
@@ -128,6 +127,23 @@ animation-duration = 400ms;
 		transform: translate(0, -30px) scale(0.75);
 		opacity: 0;
 	}
+}
+
+@media (prefers-color-scheme: dark) {
+	.edge-translate-notifier-item {
+		background-color: #17324d;
+		color: #fff9e8;
+		border-color: #d6bc7c;
+	}
+	.edge-translate-notifier-success { background-color: #17324d; border-left-color: #7ee787; }
+	.edge-translate-notifier-info { background-color: #17324d; border-left-color: #ffb010; }
+	.edge-translate-notifier-warning { background-color: #17324d; border-left-color: #ffb010; }
+	.edge-translate-notifier-error { background-color: #17324d; border-left-color: #ff8b8b; }
+	.edge-translate-notifier-close {
+		color: #d6bc7c;
+		&:hover { color: #fff9e8; }
+	}
+	.edge-translate-notifier-close:focus-visible { outline-color: #ffb010; }
 }
 
 @media (prefers-reduced-motion: reduce) {

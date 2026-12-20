@@ -42,7 +42,7 @@ module.exports = {
         alias: {
             "@edge_translate/translators": path.resolve(
                 __dirname,
-                "../../translators/dist/translators.es.js"
+                "../../translators/dist/translators.mjs"
             ),
             "@": path.resolve(__dirname, "../src"),
             common: path.resolve(__dirname, "../src/common"),

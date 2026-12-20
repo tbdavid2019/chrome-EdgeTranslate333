@@ -195,6 +195,10 @@ class HybridTranslator {
         return this.cache.has(key);
     }
 
+    private makeCacheKey(text: string, from: string, to: string): string {
+        return `H|${from}|${to}|${fnv1a32(text.trim())}`;
+    }
+
     /**
      * Single translation without batching - used internally by batcher.
      *
@@ -209,7 +213,7 @@ class HybridTranslator {
         this.stats.requests++;
 
         // Create cache key and check for cached result
-        const cacheKey = `${from}|${to}|${text.toLowerCase().trim()}`;
+        const cacheKey = this.makeCacheKey(text, from, to);
         const cached = this.cache.get(cacheKey);
         
         if (cached) {
@@ -218,48 +222,63 @@ class HybridTranslator {
         }
 
         // Initiate translation requests.
-        let requests: Promise<[HybridSupportedTranslators, TranslationResult]>[] = [];
-        for (let translator of this.CONFIG.translators) {
-            // Translate with a translator.
-            requests.push(
-                this.REAL_TRANSLATORS[translator]
-                    .translate(text, from, to)
-                    .then((result) => [translator, result] as [HybridSupportedTranslators, TranslationResult])
-            );
+        const translatorEntries = this.CONFIG.translators.map((translator) =>
+            this.REAL_TRANSLATORS[translator]
+                .translate(text, from, to)
+                .then((result) => [translator, result] as [HybridSupportedTranslators, TranslationResult])
+        );
+
+        // Combine all fulfilled results so a single secondary engine failure
+        // does not discard a valid translation from another engine.
+        const settled = await Promise.allSettled(translatorEntries);
+        const results = new Map<HybridSupportedTranslators, TranslationResult>();
+        let firstRejection: unknown = null;
+        for (const entry of settled) {
+            if (entry.status === "fulfilled") {
+                const [translator, result] = entry.value;
+                results.set(translator, result);
+            } else if (firstRejection === null) {
+                firstRejection = entry.reason;
+            }
+        }
+        if (results.size === 0) {
+            throw firstRejection ?? new Error("All translators failed.");
         }
 
-        // Combine all results.
         const translation: TranslationResult = {
             originalText: "",
             mainMeaning: "",
         };
-        const results = new Map(await Promise.all(requests));
         
         // Process each component with fallback support
         let item: keyof Selections;
         for (item in this.CONFIG.selections) {
             try {
                 const selectedTranslator = this.CONFIG.selections[item];
-                const selectedResult = results.get(selectedTranslator)!;
+                const selectedResult = results.get(selectedTranslator);
                 
                 // Check if the selected translator provided the component
-                if (selectedResult[item] && this.hasValue(selectedResult[item])) {
+                if (selectedResult && selectedResult[item] && this.hasValue(selectedResult[item])) {
                     // Use the value from the selected translator
                     translation[item] = selectedResult[item] as string &
                         DetailedMeaning[] &
                         Definition[] &
                         Example[];
                 } else {
-                    // Fallback: Try to get the component from Google Translate if available
+                    // Fallback: Try to get the component from Google Translate or any fulfilled translator
                     const googleResult = results.get("GoogleTranslate");
-                    if (googleResult && googleResult[item] && this.hasValue(googleResult[item])) {
-                        translation[item] = googleResult[item] as string &
+                    const fallbackResult =
+                        googleResult && googleResult[item] && this.hasValue(googleResult[item])
+                            ? googleResult
+                            : Array.from(results.values()).find(
+                                  (r) => r[item] && this.hasValue(r[item]),
+                              );
+                    if (fallbackResult) {
+                        translation[item] = fallbackResult[item] as string &
                             DetailedMeaning[] &
                             Definition[] &
                             Example[];
-                    } else if (selectedResult[item]) {
-                        // Fallback to selected translator's value even if it's empty/undefined
-                        // to avoid missing components
+                    } else if (selectedResult && selectedResult[item]) {
                         translation[item] = selectedResult[item] as string &
                             DetailedMeaning[] &
                             Definition[] &
@@ -296,7 +315,7 @@ class HybridTranslator {
         }
 
         // Normalize inputs to keep key stable
-        const key = `H|${from}|${to}|${fnv1a32(text)}`;
+        const key = this.makeCacheKey(text, from, to);
 
         // Cache hit
         const cached = this.cache.get(key);
@@ -311,9 +330,8 @@ class HybridTranslator {
 
         const exec = (async (): Promise<TranslationResult> => {
             try {
-                // Use batching system for better efficiency
+                // translateSingle increments this.stats.requests once.
                 const result = await this.translateSingle(text, from, to);
-                this.stats.requests++;
                 return result;
             } catch (error) {
                 this.stats.errors++;

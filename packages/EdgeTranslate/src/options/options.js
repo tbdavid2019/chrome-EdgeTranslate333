@@ -2,6 +2,7 @@ import Channel from "common/scripts/channel.js";
 import {
   buildAppearanceSettings,
   resolveAppearanceState,
+  watchSystemTheme,
 } from "common/scripts/appearance.js";
 import { i18nHTML } from "common/scripts/common.js";
 import {
@@ -30,10 +31,13 @@ window.onload = () => {
     document.documentElement.classList.toggle("dark", !!enabled);
   };
   const applyAppearance = (appearance) => {
-    const { isDark } = resolveAppearanceState(appearance, {
+    const state = resolveAppearanceState(appearance, {
       matchMedia: matchMediaFn,
     });
-    setDarkModeClass(isDark);
+    setDarkModeClass(state.isDark);
+    if (themeModeSelect) {
+      themeModeSelect.value = state.themeMode;
+    }
   };
   const themeModeSelect = document.getElementById("theme-mode");
   const resetButton = document.getElementById("reset-tts-appearance");
@@ -63,14 +67,22 @@ window.onload = () => {
     };
   }
 
-  // 设置不同语言的隐私政策链接（요소가 있으면 설정）
-  const PrivacyPolicyLink = document.getElementById("PrivacyPolicyLink");
-  if (PrivacyPolicyLink) {
-    PrivacyPolicyLink.setAttribute(
-      "href",
-      chrome.i18n.getMessage("PrivacyPolicyLink"),
-    );
-  }
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== "sync" || !changes.Appearance) return;
+    applyAppearance(changes.Appearance.newValue);
+  });
+
+  watchSystemTheme(() => {
+    getOrSetDefaultSettings("Appearance", DEFAULT_SETTINGS).then((result) => {
+      if (
+        resolveAppearanceState(result.Appearance, {
+          matchMedia: matchMediaFn,
+        }).themeMode === "auto"
+      ) {
+        applyAppearance(result.Appearance);
+      }
+    });
+  }, matchMediaFn);
 
   /**
    * Set up hybrid translate config.
@@ -118,14 +130,7 @@ window.onload = () => {
     applyAppearance(result.Appearance);
     let inputElements = document.getElementsByTagName("input");
     let selectElements = document.getElementsByTagName("select");
-    const selectTranslatePositionElement = document.getElementById(
-      "select-translate-position",
-    );
-    for (let element of [
-      ...inputElements,
-      ...selectElements,
-      selectTranslatePositionElement,
-    ]) {
+    for (let element of [...inputElements, ...selectElements]) {
       if (!element || !element.getAttribute("setting-path")) continue;
       let settingItemPath = element.getAttribute("setting-path").split(/\s/g);
       let settingItemValue = getSetting(result, settingItemPath);
@@ -173,13 +178,7 @@ window.onload = () => {
               .getAttribute("setting-path")
               .split(/\s/g);
             saveOption(result, settingItemPath, event.target.checked);
-            if (event.target.id === "dark-mode") {
-              setDarkModeClass(event.target.checked);
-            }
           };
-          if (element.id === "dark-mode") {
-            setDarkModeClass(settingItemValue);
-          }
           break;
         case "select":
           if (settingItemPath.join(".") === "Appearance.ThemeMode") {
@@ -253,7 +252,10 @@ function initVoiceSettings(ttsSettings, langSetting) {
     });
 
     const savedURI = ttsSettings[currentLang];
-    if (savedURI) {
+    if (
+      savedURI &&
+      Array.from(voiceSelect.options).some((opt) => opt.value === savedURI)
+    ) {
       voiceSelect.value = savedURI;
     } else {
       voiceSelect.value = "default";

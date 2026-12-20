@@ -75,7 +75,7 @@ const createServiceWorkerAxios = (): AxiosInstance => {
                     headersObj.set("content-type", "application/x-www-form-urlencoded");
                 }
             } else if (data instanceof ArrayBuffer || data instanceof Uint8Array) {
-                fetchOptions.body = data;
+                fetchOptions.body = data as BodyInit;
             } else {
                 fetchOptions.body = JSON.stringify(data);
                 const headersObj = fetchOptions.headers as Headers;
@@ -138,14 +138,14 @@ const createServiceWorkerAxios = (): AxiosInstance => {
                         statusText: response.statusText,
                         headers: headersObj,
                         config: config as ServiceWorkerAxiosRequestConfig,
-                        request: {},
+                        request: { responseURL: response.url || fullUrl },
                     };
 
                     if (!validateStatus(response.status)) {
                         const error = new Error(`Request failed with status ${response.status}`) as any;
                         error.config = config;
                         error.response = axiosResponse;
-                        error.code = response.status >= 500 ? "ECONNABORTED" : "ERR_BAD_REQUEST";
+                        error.code = response.status >= 500 ? "ERR_BAD_RESPONSE" : "ERR_BAD_REQUEST";
                         throw error;
                     }
 

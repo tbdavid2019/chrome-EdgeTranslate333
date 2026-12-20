@@ -212,7 +212,6 @@ export default function Result(props) {
                       e.stopPropagation();
                       if (stopping) return;
 
-                      console.log("Target TTS stop clicked");
                       setStopping(true);
                       // frame_closed 이벤트 직접 발송 (번역창 닫을 때와 동일한 방식)
                       const emitPromise = channel.emit("frame_closed");
@@ -254,7 +253,12 @@ export default function Result(props) {
                     tabIndex={0}
                     aria-label={chrome.i18n.getMessage("OpenGooglePronounce")}
                     onKeyDown={activateOnKeyboard}
-                    onClick={() => openGooglePronounce(props.mainMeaning)}
+                    onClick={() =>
+                      openGooglePronounce(
+                        props.mainMeaning,
+                        window.translateResult?.targetLanguage,
+                      )
+                    }
                     title={chrome.i18n.getMessage("OpenGooglePronounce")}
                   />
                 )}
@@ -337,7 +341,6 @@ export default function Result(props) {
                       e.stopPropagation();
                       if (stopping) return;
 
-                      console.log("Source TTS stop clicked");
                       setStopping(true);
                       // frame_closed 이벤트 직접 발송 (번역창 닫을 때와 동일한 방식)
                       const emitPromise = channel.emit("frame_closed");
@@ -379,7 +382,12 @@ export default function Result(props) {
                     tabIndex={0}
                     aria-label={chrome.i18n.getMessage("OpenGooglePronounce")}
                     onKeyDown={activateOnKeyboard}
-                    onClick={() => openGooglePronounce(props.originalText)}
+                    onClick={() =>
+                      openGooglePronounce(
+                        props.originalText,
+                        window.translateResult?.sourceLanguage,
+                      )
+                    }
                     title={chrome.i18n.getMessage("OpenGooglePronounce")}
                   />
                 )}
@@ -525,6 +533,7 @@ export default function Result(props) {
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(example.source, {
                           ALLOWED_TAGS: ["b"],
+                          ALLOWED_ATTR: [],
                         }),
                       }}
                     />
@@ -535,6 +544,7 @@ export default function Result(props) {
                       dangerouslySetInnerHTML={{
                         __html: DOMPurify.sanitize(example.target, {
                           ALLOWED_TAGS: ["b"],
+                          ALLOWED_ATTR: [],
                         }),
                       }}
                     />
@@ -756,8 +766,8 @@ export const Block = styled.div`
   border: 1px solid ${(props) => (props.theme.isDark ? BorderDark : BorderLight)};
   box-shadow: ${(props) =>
     props.theme.isDark
-      ? "0 10px 24px rgba(0, 0, 0, 0.16)"
-      : "0 10px 24px rgba(84, 84, 100, 0.06)"};
+      ? "0 10px 24px rgba(0, 0, 0, 0.22)"
+      : "0 10px 24px rgba(43, 37, 26, 0.08)"};
   line-height: 1.6;
   letter-spacing: 0.01em;
 `;
@@ -986,7 +996,7 @@ const BlockSplitLine = styled.div`
   flex-shrink: 0;
   border: none;
   background: ${(props) =>
-    props.theme.isDark ? "rgba(180, 192, 232, 0.16)" : "rgba(84, 84, 100, 0.18)"};
+    props.theme.isDark ? "rgba(214, 188, 124, 0.22)" : "rgba(107, 91, 56, 0.2)"};
 `;
 
 const BlockContent = styled(DrawerBlock)`
@@ -1045,9 +1055,9 @@ const SynonymWord = styled.span`
   margin: 0 2px 3px;
   border: 1px solid
     ${(props) =>
-      props.theme.isDark ? "rgba(180, 192, 232, 0.18)" : "rgba(84, 84, 100, 0.14)"};
+      props.theme.isDark ? "rgba(214, 188, 124, 0.28)" : "rgba(107, 91, 56, 0.22)"};
   border-radius: 32px;
-  cursor: pointer;
+  cursor: default;
   font-size: ${type.metadata};
 `;
 

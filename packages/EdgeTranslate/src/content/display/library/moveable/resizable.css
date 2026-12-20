@@ -1,6 +1,7 @@
 #resizable-container {
     overflow: hidden;
     opacity: 0;
+    touch-action: none;
 }
 
 #resizable-s {
@@ -8,12 +9,14 @@
     position: absolute;
     left: 0;
     cursor: ns-resize;
+    touch-action: none;
 }
 
 #resizable-se {
     position: absolute;
     cursor: nwse-resize;
     z-index: 1;
+    touch-action: none;
 }
 
 #resizable-e {
@@ -21,12 +24,14 @@
     position: absolute;
     top: 0;
     cursor: ew-resize;
+    touch-action: none;
 }
 
 #resizable-ne {
     position: absolute;
     cursor: nesw-resize;
     z-index: 1;
+    touch-action: none;
 }
 
 #resizable-n {
@@ -34,12 +39,14 @@
     position: absolute;
     left: 0;
     cursor: ns-resize;
+    touch-action: none;
 }
 
 #resizable-nw {
     position: absolute;
     cursor: nwse-resize;
     z-index: 1;
+    touch-action: none;
 }
 
 #resizable-w {
@@ -47,10 +54,12 @@
     position: absolute;
     top: 0;
     cursor: ew-resize;
+    touch-action: none;
 }
 
 #resizable-sw {
     position: absolute;
     cursor: nesw-resize;
     z-index: 1;
+    touch-action: none;
 }

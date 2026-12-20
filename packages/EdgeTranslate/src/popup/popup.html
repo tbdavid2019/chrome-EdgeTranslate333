@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>Edge Translate</title>
     <link type="text/css" rel="stylesheet" href="./popup.css" />
   </head>
@@ -10,7 +11,7 @@
     <main class="frame">
       <form class="row" id="translate-form">
         <label class="visually-hidden i18n" for="translate_input" data-i18n-name="Translate"></label>
-        <input type="text" id="translate_input" autofocus autocomplete="off" />
+        <input type="text" id="translate_input" autofocus autocomplete="off" aria-describedby="hint_message" />
         <button type="submit" id="translateSubmit" class="i18n" data-i18n-name="Translate"></button>
       </form>
       <div id="hint_message" class="i18n" role="status" aria-live="polite" data-i18n-name="InputHint"></div>
@@ -27,14 +28,14 @@
         <div class="row language-row">
           <div class="col selection">
             <label class="visually-hidden i18n" for="sl" data-i18n-name="SourceLanguage"></label>
-            <select id="sl" aria-label="Source language">
+            <select id="sl">
               <option class="i18n" value="auto" data-i18n-name="AutoDetect"></option>
             </select>
           </div>
           <button type="button" id="exchange" class="translate-icon translate-icon-exchange" aria-label="Exchange languages" title="Exchange languages"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></button>
           <div class="col selection">
             <label class="visually-hidden i18n" for="tl" data-i18n-name="TargetLanguage"></label>
-            <select id="tl" aria-label="Target language"></select>
+            <select id="tl"></select>
           </div>
         </div>
       </section>
@@ -42,7 +43,7 @@
         <svg class="popup-chevron" id="settings-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </main>
-    <footer>©2018–2025</footer>
+    <footer>©2018–2026</footer>
     <script src="./popup.js"></script>
   </body>
 </html>

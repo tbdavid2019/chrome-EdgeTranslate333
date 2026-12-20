@@ -204,7 +204,7 @@ channel.provide("play_google_tts", (params) => {
 
   return new Promise((resolve) => {
     try {
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${encodeURIComponent(lang)}&client=tw-ob`;
       
       // Since background relies on service worker, trying to play audio directly requires an offscreen document
       // Let's create an offscreen document or inject a script to play it.
@@ -260,7 +260,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         })
         .catch((error) => {
           // If content scripts can not access the tab the selection, use info.selectionText instead.
-          if (info.selectionText.trim()) {
+          if (typeof info.selectionText === "string" && info.selectionText.trim()) {
             return TRANSLATOR_MANAGER.translate(info.selectionText, null);
           }
           return Promise.resolve(error);
@@ -302,9 +302,8 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
  */
 chrome.tabs.onActivated.addListener((activeInfo) => {
   chrome.tabs.get(activeInfo.tabId, (tab) => {
-    if (tab.url && tab.url.length > 0) {
-      updateBLackListMenu(tab.url);
-    }
+    if (chrome.runtime.lastError || !tab?.url) return;
+    updateBLackListMenu(tab.url, tab.id);
   });
 });
 
@@ -312,17 +311,25 @@ chrome.tabs.onActivated.addListener((activeInfo) => {
  * 添加tab刷新事件监听，用于更新黑名单信息
  */
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (!changeInfo.url && changeInfo.status !== "complete") return;
   if (tab.active && tab.url && tab.url.length > 0) {
-    updateBLackListMenu(tab.url);
+    updateBLackListMenu(tab.url, tabId);
   }
 });
 
 /**
  * Redirect tab when redirect event happens.
  */
-channel.on("redirect", (detail, sender) =>
-  chrome.tabs.update(sender.tab.id, { url: detail.url }),
-);
+channel.on("redirect", (detail, sender) => {
+  if (typeof sender?.tab?.id !== "number" || !detail?.url) return;
+  try {
+    const parsed = new URL(detail.url);
+    if (!["http:", "https:"].includes(parsed.protocol)) return;
+    chrome.tabs.update(sender.tab.id, { url: parsed.href });
+  } catch {
+    // Ignore invalid redirect URLs.
+  }
+});
 
 /**
  * Open options page when open_options_page button clicked.

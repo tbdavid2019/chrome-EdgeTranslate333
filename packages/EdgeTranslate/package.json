@@ -1,6 +1,6 @@
 {
   "name": "edge_translate",
-  "version": "3.4.6",
+  "version": "3.4.7",
   "private": true,
   "scripts": {
     "test": "jest",
@@ -40,13 +40,14 @@
     "eslint-plugin-html": "^6.2.0",
     "geckodriver": "^8.0.0",
     "gulp": "^5.0.1",
-    "gulp-eslint": "^5.0.0",
+    "gulp-eslint": "^6.0.0",
     "gulp-stylus": "^2.5.0",
     "gulp-terser": "^2.1.0",
     "gulp-zip": "^5.1.0",
-    "jest": "^25.1.0",
-    "jest-chrome": "^0.7.0",
-    "jest-image-snapshot": "^4.5.1",
+    "jest": "^29.7.0",
+    "jest-chrome": "^0.8.0",
+    "jest-environment-jsdom": "^29.7.0",
+    "jest-image-snapshot": "^6.5.2",
     "jest-raw-loader": "^1.0.1",
     "lodash": "^4.17.21",
     "merge-stream": "^2.0.0",
@@ -60,10 +61,8 @@
     "webpack-stream": "^7.0.0"
   },
   "dependencies": {
-    "@commitlint/cli": "21.2.4",
     "@edge_translate/translators": "^0.1.4",
     "dompurify": "^3.5.0",
-    "jest-environment-jsdom": "30.5.2",
     "lucide-preact": "^1.61.0",
     "pdfjs-dist": "^5.4.54",
     "preact": "^10.6.6",
@@ -73,19 +72,22 @@
     "react-use": "^17.3.2",
     "resize-observer-polyfill": "^1.5.1",
     "simplebar-react": "^2.3.6",
-    "styled-components": "5.3.0",
-    "ts-jest": "25.5.1",
-    "turbo": "2.11.10",
-    "vite": "8.4.4"
+    "styled-components": "5.3.0"
   },
   "jest": {
     "verbose": true,
     "testEnvironment": "jsdom",
+    "testEnvironmentOptions": {
+      "customExportConditions": [
+        "node",
+        "node-addons"
+      ]
+    },
     "testRegex": "(/test/unit/.*\\.(test|spec))\\.(ts|tsx|js)$",
     "testTimeout": 10000,
     "transform": {
       "^.+\\.[t|j]sx?$": "babel-jest",
-      "\\.(css|less)$": "jest-raw-loader"
+      "\\.(css|less)$": "<rootDir>/test/unit/rawTransformer.js"
     },
     "moduleDirectories": [
       "node_modules",

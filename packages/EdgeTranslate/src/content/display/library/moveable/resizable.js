@@ -18,6 +18,7 @@ export default class resizable {
         this.store = {};
         // flag if the element is resizing
         this.resizing = false;
+        this.activePointerId = null;
         // store the threshold value for resizable function
         this.resizeThreshold = {};
         // store the activated resizable direction of the target element
@@ -81,7 +82,10 @@ export default class resizable {
             divContainer.style.cssText = cssObject.stringifyItems(cssObject[`#${divContainerID}`]);
             this.targetElement.appendChild(divContainer);
             this.store.divContainer = divContainer;
-            this.store.divContainer.addEventListener("mousedown", this.resizeStartHandler);
+            this.store.divContainer.addEventListener("pointerdown", this.resizeStartHandler);
+            this.store.divContainer.addEventListener("pointerup", this.resizeEndHandler);
+            this.store.divContainer.addEventListener("pointercancel", this.resizeEndHandler);
+            this.store.divContainer.addEventListener("lostpointercapture", this.resizeEndHandler);
         }
         // clear all existed div elements
         else this.store.divContainer.innerHTML = "";
@@ -288,7 +292,9 @@ export default class resizable {
      * @param {event} e the mouse down event
      */
     resizeStart(e) {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         this.resizing = true;
+        this.activePointerId = e.pointerId !== undefined ? e.pointerId : null;
         // store the start css translate value. [x,y]
         this.store.startTranslate = [0, 0];
         // store the current css translate value. [x,y]
@@ -330,17 +336,24 @@ export default class resizable {
 
         if (this.resizing) {
             e.preventDefault();
-            this.options.container.addEventListener("mousemove", this.resizeHandler);
+            if (this.activePointerId !== null && this.store.divContainer && typeof this.store.divContainer.setPointerCapture === "function") {
+                try { this.store.divContainer.setPointerCapture(this.activePointerId); } catch {}
+            }
+            this.options.container.addEventListener("pointermove", this.resizeHandler);
         }
     }
 
     /**
-     * the resize(resizing) event handler(mouse move event handler)
+     * the resize(resizing) event handler(pointer move event handler)
      * calculate the current translate value and the size of target element
      * call the resize event handler given by users
-     * @param {event} e the mouse move event
+     * @param {event} e the pointer move event
      */
     resize(e) {
+        if (!this.resizing) return;
+        if (this.activePointerId !== null && e.pointerId !== undefined && e.pointerId !== this.activePointerId) {
+            return;
+        }
         e.preventDefault();
         // the delta position of mouse
         let delta = [e.pageX - this.store.startMouse[0], e.pageY - this.store.startMouse[1]];
@@ -394,7 +407,7 @@ export default class resizable {
             translate[0] = this.store.currentTranslate[0];
         } else if (width > this.sizeLimit.maxWidth) {
             width = this.sizeLimit.maxWidth;
-            translate[0] = this.store.currentTranslate = [0];
+            translate[0] = this.store.currentTranslate[0];
         }
         if (height < this.sizeLimit.minHeight) {
             height = this.sizeLimit.minHeight;
@@ -425,20 +438,31 @@ export default class resizable {
      */
     resizeEnd() {
         this.resizeEndHandler = (e) => {
-            if (this.resizing) {
-                this.resizing = false;
-                this.options.container.removeEventListener("mousemove", this.resizeHandler);
-                if (this.handlers.resizeEnd)
-                    this.handlers.resizeEnd({
-                        target: this.targetElement,
-                        inputEvent: e,
-                        translate: [this.store.currentTranslate[0], this.store.currentTranslate[1]], // deep copy
-                        width: this.store.currentSize[0],
-                        height: this.store.currentSize[1],
-                    });
+            if (!this.resizing) return;
+            if (this.activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== this.activePointerId) {
+                return;
+            }
+            this.resizing = false;
+            if (this.activePointerId !== null && this.store.divContainer && typeof this.store.divContainer.releasePointerCapture === "function") {
+                try { this.store.divContainer.releasePointerCapture(this.activePointerId); } catch {}
+            }
+            this.activePointerId = null;
+            this.options.container.removeEventListener("pointermove", this.resizeHandler);
+            if (this.handlers.resizeEnd && this.store.currentTranslate && this.store.currentSize) {
+                this.handlers.resizeEnd({
+                    target: this.targetElement,
+                    inputEvent: e,
+                    translate: [this.store.currentTranslate[0], this.store.currentTranslate[1]], // deep copy
+                    width: this.store.currentSize[0],
+                    height: this.store.currentSize[1],
+                });
             }
         };
-        this.options.container.addEventListener("mouseup", this.resizeEndHandler);
+        this.options.container.addEventListener("pointerup", this.resizeEndHandler);
+        this.options.container.addEventListener("pointercancel", this.resizeEndHandler);
+        if (typeof window !== "undefined") {
+            window.addEventListener("blur", this.resizeEndHandler);
+        }
     }
 
     /**
@@ -480,15 +504,24 @@ export default class resizable {
 
     destroy() {
         if (this.store.divContainer) {
-            this.store.divContainer.removeEventListener("mousedown", this.resizeStartHandler);
+            this.store.divContainer.removeEventListener("pointerdown", this.resizeStartHandler);
+            this.store.divContainer.removeEventListener("pointerup", this.resizeEndHandler);
+            this.store.divContainer.removeEventListener("pointercancel", this.resizeEndHandler);
+            this.store.divContainer.removeEventListener("lostpointercapture", this.resizeEndHandler);
             if (this.store.divContainer.parentNode) {
                 this.store.divContainer.parentNode.removeChild(this.store.divContainer);
             }
         }
         if (this.resizeEndHandler) {
-            this.options.container.removeEventListener("mouseup", this.resizeEndHandler);
+            this.options.container.removeEventListener("pointerup", this.resizeEndHandler);
+            this.options.container.removeEventListener("pointercancel", this.resizeEndHandler);
+            if (typeof window !== "undefined") {
+                window.removeEventListener("blur", this.resizeEndHandler);
+            }
         }
-        this.options.container.removeEventListener("mousemove", this.resizeHandler);
+        this.options.container.removeEventListener("pointermove", this.resizeHandler);
+        this.activePointerId = null;
+        this.resizing = false;
     }
 }
 

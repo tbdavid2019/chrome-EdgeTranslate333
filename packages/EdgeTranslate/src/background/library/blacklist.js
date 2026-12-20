@@ -123,7 +123,8 @@ function removeBlacklist(field, callback) {
  *
  * @param {String} url 切换到的页面的url
  */
-function updateBLackListMenu(url) {
+function updateBLackListMenu(url, tabId) {
+    const badgeTarget = typeof tabId === "number" ? { tabId } : {};
     getOrSetDefaultSettings("blacklist", DEFAULT_SETTINGS).then((result) => {
         if (result.blacklist.domains[getDomain(url)]) {
             disableItems(["add_url_blacklist", "remove_url_blacklist", "add_domain_blacklist"]);
@@ -131,21 +132,21 @@ function updateBLackListMenu(url) {
             enableItems(["remove_domain_blacklist"]);
 
             // the domain is in the blacklist and update the badge text
-            chrome.action.setBadgeText({ text: DISABLED_MARK });
+            chrome.action.setBadgeText({ ...badgeTarget, text: DISABLED_MARK });
         } else if (result.blacklist.urls[url]) {
             disableItems(["add_url_blacklist", "add_domain_blacklist", "remove_domain_blacklist"]);
 
             enableItems(["remove_url_blacklist"]);
 
             // the url is in the blacklist and update the badge text
-            chrome.action.setBadgeText({ text: DISABLED_MARK });
+            chrome.action.setBadgeText({ ...badgeTarget, text: DISABLED_MARK });
         } else {
             disableItems(["remove_url_blacklist", "remove_domain_blacklist"]);
 
             enableItems(["add_url_blacklist", "add_domain_blacklist"]);
 
             // the url and domain is not in the blacklist and clear the badge text
-            chrome.action.setBadgeText({ text: "" });
+            chrome.action.setBadgeText({ ...badgeTarget, text: "" });
         }
     });
 }

@@ -1,9 +1,10 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title class="i18n" data-i18n-name="SettingsTitle"></title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <link type="text/css" rel="stylesheet" href="./options.css" />
   </head>
 
@@ -14,407 +15,399 @@
         <h1>Edge Translate</h1>
       </header>
       <div class="content" role="region" aria-label="Settings">
-        <h2 class="setting-title i18n" data-i18n-name="Appearance"></h2>
-        <div id="appearance-settings">
+        <section class="settings-card">
+          <h2 class="setting-title i18n" data-i18n-name="Appearance"></h2>
+          <div id="appearance-settings">
+            <div class="row">
+              <div class="column">
+                <label
+                  for="theme-mode"
+                  class="checked-label i18n"
+                  data-i18n-name="ThemeMode"
+                  data-insert-pos="afterBegin"
+                >
+                  <select
+                    id="theme-mode"
+                    setting-type="select"
+                    setting-path="Appearance ThemeMode"
+                  ></select>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <div class="column reset-column">
+                <div class="reset-copy">
+                  <div
+                    class="reset-title i18n"
+                    data-i18n-name="ResetTTSAppearanceTitle"
+                  ></div>
+                  <div
+                    class="reset-description i18n"
+                    data-i18n-name="ResetTTSAppearanceDescription"
+                  ></div>
+                </div>
+                <button
+                  id="reset-tts-appearance"
+                  type="button"
+                  class="secondary-button i18n"
+                  data-i18n-name="ResetTTSAppearanceButton"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 class="setting-title i18n" data-i18n-name="ContentSettings"></h2>
+          <div id="content-settings" class="switch-grid">
+            <div class="switch-row">
+              <label
+                for="source-pronunciation"
+                class="switch-label i18n"
+                data-i18n-name="SourcePronunciation"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter sPronunciation"
+                class="switch"
+                id="source-pronunciation"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="source-pronunciation-icon"
+                class="switch-label i18n"
+                data-i18n-name="SourcePronunciationIcon"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter sPronunciationIcon"
+                class="switch"
+                id="source-pronunciation-icon"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="target-pronunciation"
+                class="switch-label i18n"
+                data-i18n-name="TargetPronunciation"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter tPronunciation"
+                class="switch"
+                id="target-pronunciation"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="target-pronunciation-icon"
+                class="switch-label i18n"
+                data-i18n-name="TargetPronunciationIcon"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter tPronunciationIcon"
+                class="switch"
+                id="target-pronunciation-icon"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="original-text"
+                class="switch-label i18n"
+                data-i18n-name="OriginalText"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter originalText"
+                class="switch"
+                id="original-text"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="detailed-meanings"
+                class="switch-label i18n"
+                data-i18n-name="DetailedMeanings"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter detailedMeanings"
+                class="switch"
+                id="detailed-meanings"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="definitions"
+                class="switch-label i18n"
+                data-i18n-name="Definitions"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter definitions"
+                class="switch"
+                id="definitions"
+              />
+            </div>
+            <div class="switch-row">
+              <label
+                for="examples"
+                class="switch-label i18n"
+                data-i18n-name="Examples"
+              ></label>
+              <input
+                type="checkbox"
+                setting-type="switch"
+                setting-path="TranslateResultFilter examples"
+                class="switch"
+                id="examples"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 class="setting-title i18n" data-i18n-name="VoiceSettings"></h2>
+          <div id="voice-settings">
+            <div class="row">
+              <div class="column">
+                <label
+                  for="voice-language-select"
+                  class="checked-label i18n"
+                  data-i18n-name="SelectLanguage"
+                  data-insert-pos="afterBegin"
+                >
+                  <select id="voice-language-select"></select>
+                </label>
+              </div>
+              <div class="column">
+                <label
+                  for="voice-select"
+                  class="checked-label i18n"
+                  data-i18n-name="SelectVoice"
+                  data-insert-pos="afterBegin"
+                >
+                  <select id="voice-select"></select>
+                </label>
+              </div>
+            </div>
+            <div class="row">
+              <div class="column">
+                <button
+                  id="preview-voice-btn"
+                  type="button"
+                  class="i18n"
+                  data-i18n-name="PreviewVoice"
+                >
+                  Preview
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2
+            class="setting-title i18n"
+            data-i18n-name="HybridTranslatorConfig"
+          ></h2>
           <div class="row">
             <div class="column">
               <label
-                for="theme-mode"
+                for="main-translator"
                 class="checked-label i18n"
-                data-i18n-name="ThemeMode"
+                data-i18n-name="MainTranslator"
                 data-insert-pos="afterBegin"
               >
                 <select
-                  id="theme-mode"
-                  setting-type="select"
-                  setting-path="Appearance ThemeMode"
+                  id="main-translator"
+                  class="translator-config"
+                  data-affected="originalText mainMeaning tPronunciation sPronunciation"
+                ></select>
+              </label>
+            </div>
+            <div class="column">
+              <label
+                for="detailed-translator"
+                class="checked-label i18n"
+                data-i18n-name="DetailedTranslator"
+                data-insert-pos="afterBegin"
+              >
+                <select
+                  id="detailed-translator"
+                  class="translator-config"
+                  data-affected="detailedMeanings"
                 ></select>
               </label>
             </div>
           </div>
           <div class="row">
-            <div class="column reset-column">
-              <div class="reset-copy">
-                <div
-                  class="reset-title i18n"
-                  data-i18n-name="ResetTTSAppearanceTitle"
-                ></div>
-                <div
-                  class="reset-description i18n"
-                  data-i18n-name="ResetTTSAppearanceDescription"
-                ></div>
-              </div>
-              <button
-                id="reset-tts-appearance"
-                type="button"
-                class="secondary-button i18n"
-                data-i18n-name="ResetTTSAppearanceButton"
-              >
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <h2
-          class="setting-title i18n"
-          data-i18n-name="ContentSettings"
-        ></h2>
-        <div id="content-settings">
-          <div class="row">
             <div class="column">
               <label
-                for="source-pronunciation"
+                for="definition-translator"
                 class="checked-label i18n"
-                data-i18n-name="SourcePronunciation"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter sPronunciation"
-                  class="checkbox"
-                  id="source-pronunciation"
-                />
-              </label>
-            </div>
-            <div class="column">
-              <label
-                for="source-pronunciation-icon"
-                class="checked-label i18n"
-                data-i18n-name="SourcePronunciationIcon"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter sPronunciationIcon"
-                  class="checkbox"
-                  id="source-pronunciation-icon"
-                />
-              </label>
-            </div>
-          </div>
-          <div class="row">
-            <div class="column">
-              <label
-                for="target-pronunciation"
-                class="checked-label i18n"
-                data-i18n-name="TargetPronunciation"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter tPronunciation"
-                  class="checkbox"
-                  id="target-pronunciation"
-                />
-              </label>
-            </div>
-            <div class="column">
-              <label
-                for="target-pronunciation-icon"
-                class="checked-label i18n"
-                data-i18n-name="TargetPronunciationIcon"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter tPronunciationIcon"
-                  class="checkbox"
-                  id="target-pronunciation-icon"
-                />
-              </label>
-            </div>
-          </div>
-          <div class="row">
-            <div class="column">
-              <label
-                for="original-text"
-                class="checked-label i18n"
-                data-i18n-name="OriginalText"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter originalText"
-                  class="checkbox"
-                  id="original-text"
-                />
-              </label>
-            </div>
-            <div class="column">
-              <label
-                for="detailed-meanings"
-                class="checked-label i18n"
-                data-i18n-name="DetailedMeanings"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter detailedMeanings"
-                  class="checkbox"
-                  id="detailed-meanings"
-                />
-              </label>
-            </div>
-          </div>
-          <div class="row">
-            <div class="column">
-              <label
-                for="definitions"
-                class="checked-label i18n"
-                data-i18n-name="Definitions"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter definitions"
-                  class="checkbox"
-                  id="definitions"
-                />
-              </label>
-            </div>
-            <div class="column">
-              <label
-                for="examples"
-                class="checked-label i18n"
-                data-i18n-name="Examples"
-              >
-                <input
-                  type="checkbox"
-                  setting-type="switch"
-                  setting-path="TranslateResultFilter examples"
-                  class="checkbox"
-                  id="examples"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <h2
-          class="setting-title i18n"
-          data-i18n-name="VoiceSettings"
-        ></h2>
-        <div id="voice-settings">
-          <div class="row">
-            <div class="column">
-              <label
-                for="voice-language-select"
-                class="checked-label i18n"
-                data-i18n-name="SelectLanguage"
-                data-insert-pos="afterBegin"
-              >
-                <select id="voice-language-select"></select>
-              </label>
-            </div>
-            <div class="column">
-              <label
-                for="voice-select"
-                class="checked-label i18n"
-                data-i18n-name="SelectVoice"
-                data-insert-pos="afterBegin"
-              >
-                <select id="voice-select"></select>
-              </label>
-            </div>
-          </div>
-          <div class="row">
-             <div class="column">
-               <button id="preview-voice-btn" class="i18n" data-i18n-name="PreviewVoice">Preview</button>
-             </div>
-          </div>
-        </div>
-
-        <h2
-          class="setting-title i18n"
-          data-i18n-name="HybridTranslatorConfig"
-        ></h2>
-        <div class="row">
-          <div class="column">
-            <label
-              for="main-translator"
-              class="checked-label i18n"
-              data-i18n-name="MainTranslator"
-              data-insert-pos="afterBegin"
-            >
-              <select
-                id="main-translator"
-                class="translator-config"
-                data-affected="originalText mainMeaning tPronunciation sPronunciation"
-              ></select>
-            </label>
-          </div>
-          <div class="column">
-            <label
-              for="detailed-translator"
-              class="checked-label i18n"
-              data-i18n-name="DetailedTranslator"
-              data-insert-pos="afterBegin"
-            >
-              <select
-                id="detailed-translator"
-                class="translator-config"
-                data-affected="detailedMeanings"
-              ></select>
-            </label>
-          </div>
-        </div>
-        <div class="row">
-          <div class="column">
-            <label
-              for="definition-translator"
-              class="checked-label i18n"
-              data-i18n-name="DefinitionTranslator"
-              data-insert-pos="afterBegin"
-            >
-              <select
-                id="definition-translator"
-                class="translator-config"
-                data-affected="definitions"
-              ></select>
-            </label>
-          </div>
-          <div class="column">
-            <label
-              for="example-translator"
-              class="checked-label i18n"
-              data-i18n-name="ExampleTranslator"
-              data-insert-pos="afterBegin"
-            >
-              <select
-                id="example-translator"
-                class="translator-config"
-                data-affected="examples"
-              ></select>
-            </label>
-          </div>
-        </div>
-
-        <h2
-          class="setting-title i18n"
-          data-i18n-name="DefaultPageTranslator"
-        ></h2>
-        <div class="row">
-          <div class="column">
-            <label
-              for="google-page-translator"
-              class="checked-label i18n"
-              data-i18n-name="GooglePageTranslate"
-            >
-              <input
-                type="radio"
-                value="GooglePageTranslate"
-                setting-type="radio"
-                setting-path="DefaultPageTranslator"
-                class="radio"
-                name="default-page-translator"
-                id="google-page-translator"
-              />
-            </label>
-          </div>
-        </div>
-
-        <h2
-          class="setting-title i18n"
-          data-i18n-name="LayoutSettings"
-        ></h2>
-        <div id="layout-settings">
-          <div class="row">
-            <div class="column">
-              <input
-                type="checkbox"
-                value="resize"
-                setting-type="switch"
-                setting-path="LayoutSettings Resize"
-                class="switch"
-                id="Resize"
-              />
-              <span class="space"></span>
-              <label
-                for="Resize"
-                class="checked-label i18n"
-                data-i18n-name="ResizeSetting"
-              ></label>
-            </div>
-            <div class="column">
-              <input
-                type="checkbox"
-                value="rtl"
-                setting-type="switch"
-                setting-path="LayoutSettings RTL"
-                class="switch"
-                id="RTL"
-              />
-              <span class="space"></span>
-              <label
-                for="RTL"
-                class="checked-label i18n"
-                data-i18n-name="RTLSetting"
-              ></label>
-            </div>
-          </div>
-          <div class="row">
-            <div class="column">
-              <input
-                type="checkbox"
-                value="FoldLongContent"
-                setting-type="switch"
-                setting-path="LayoutSettings FoldLongContent"
-                class="switch"
-                id="FoldLongContent"
-              />
-              <span class="space"></span>
-              <label
-                for="FoldLongContent"
-                class="checked-label i18n"
-                data-i18n-name="FoldLongContentSetting"
-              ></label>
-            </div>
-            <div class="column">
-              <label
-                for="select-translate-position"
-                class="checked-label i18n"
-                data-i18n-name="SelectTranslatePosition"
+                data-i18n-name="DefinitionTranslator"
                 data-insert-pos="afterBegin"
               >
                 <select
-                  setting-type="select"
-                  id="select-translate-position"
-                  value="SelectTranslatePosition"
-                  setting-path="LayoutSettings SelectTranslatePosition"
-                >
-                  <option
-                    value="TopRight"
-                    data-i18n-name="TopRight"
-                    class="i18n"
-                  ></option>
-                  <option
-                    value="TopLeft"
-                    data-i18n-name="TopLeft"
-                    class="i18n"
-                  ></option>
-                  <option
-                    value="BottomRight"
-                    data-i18n-name="BottomRight"
-                    class="i18n"
-                  ></option>
-                  <option
-                    value="BottomLeft"
-                    data-i18n-name="BottomLeft"
-                    class="i18n"
-                  ></option>
-                </select>
+                  id="definition-translator"
+                  class="translator-config"
+                  data-affected="definitions"
+                ></select>
+              </label>
+            </div>
+            <div class="column">
+              <label
+                for="example-translator"
+                class="checked-label i18n"
+                data-i18n-name="ExampleTranslator"
+                data-insert-pos="afterBegin"
+              >
+                <select
+                  id="example-translator"
+                  class="translator-config"
+                  data-affected="examples"
+                ></select>
               </label>
             </div>
           </div>
-        </div>
+        </section>
 
-        <h2
-          class="setting-title i18n"
-          data-i18n-name="OtherSettings"
-        ></h2>
-        <div id="other-settings">
+        <section class="settings-card">
+          <h2
+            class="setting-title i18n"
+            data-i18n-name="DefaultPageTranslator"
+          ></h2>
           <div class="row">
             <div class="column">
+              <label
+                for="google-page-translator"
+                class="checked-label i18n"
+                data-i18n-name="GooglePageTranslate"
+              >
+                <input
+                  type="radio"
+                  value="GooglePageTranslate"
+                  setting-type="radio"
+                  setting-path="DefaultPageTranslator"
+                  class="radio"
+                  name="default-page-translator"
+                  id="google-page-translator"
+                />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 class="setting-title i18n" data-i18n-name="LayoutSettings"></h2>
+          <div id="layout-settings">
+            <div class="switch-grid">
+              <div class="switch-row">
+                <label
+                  for="Resize"
+                  class="switch-label i18n"
+                  data-i18n-name="ResizeSetting"
+                ></label>
+                <input
+                  type="checkbox"
+                  value="resize"
+                  setting-type="switch"
+                  setting-path="LayoutSettings Resize"
+                  class="switch"
+                  id="Resize"
+                />
+              </div>
+              <div class="switch-row">
+                <label
+                  for="RTL"
+                  class="switch-label i18n"
+                  data-i18n-name="RTLSetting"
+                ></label>
+                <input
+                  type="checkbox"
+                  value="rtl"
+                  setting-type="switch"
+                  setting-path="LayoutSettings RTL"
+                  class="switch"
+                  id="RTL"
+                />
+              </div>
+              <div class="switch-row">
+                <label
+                  for="FoldLongContent"
+                  class="switch-label i18n"
+                  data-i18n-name="FoldLongContentSetting"
+                ></label>
+                <input
+                  type="checkbox"
+                  value="FoldLongContent"
+                  setting-type="switch"
+                  setting-path="LayoutSettings FoldLongContent"
+                  class="switch"
+                  id="FoldLongContent"
+                />
+              </div>
+            </div>
+            <div class="row select-row">
+              <div class="column">
+                <label
+                  for="select-translate-position"
+                  class="checked-label i18n"
+                  data-i18n-name="SelectTranslatePosition"
+                  data-insert-pos="afterBegin"
+                >
+                  <select
+                    setting-type="select"
+                    id="select-translate-position"
+                    value="SelectTranslatePosition"
+                    setting-path="LayoutSettings SelectTranslatePosition"
+                  >
+                    <option
+                      value="TopRight"
+                      data-i18n-name="TopRight"
+                      class="i18n"
+                    ></option>
+                    <option
+                      value="TopLeft"
+                      data-i18n-name="TopLeft"
+                      class="i18n"
+                    ></option>
+                    <option
+                      value="BottomRight"
+                      data-i18n-name="BottomRight"
+                      class="i18n"
+                    ></option>
+                    <option
+                      value="BottomLeft"
+                      data-i18n-name="BottomLeft"
+                      class="i18n"
+                    ></option>
+                  </select>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card">
+          <h2 class="setting-title i18n" data-i18n-name="OtherSettings"></h2>
+          <div id="other-settings" class="switch-stack">
+            <div class="switch-row">
+              <label
+                for="select-translate"
+                class="switch-label i18n"
+                data-i18n-name="SelectTranslate"
+              ></label>
               <input
                 type="checkbox"
                 setting-type="switch"
@@ -422,16 +415,13 @@
                 class="switch"
                 id="select-translate"
               />
-              <span class="space"></span>
-              <label
-                for="select-translate"
-                class="checked-label i18n"
-                data-i18n-name="SelectTranslate"
-              ></label>
             </div>
-          </div>
-          <div class="row">
-            <div class="column">
+            <div class="switch-row">
+              <label
+                for="translate-after-select"
+                class="switch-label i18n"
+                data-i18n-name="TranslateAfterSelect"
+              ></label>
               <input
                 type="checkbox"
                 setting-type="switch"
@@ -439,16 +429,13 @@
                 class="switch"
                 id="translate-after-select"
               />
-              <span class="space"></span>
-              <label
-                for="translate-after-select"
-                class="checked-label i18n"
-                data-i18n-name="TranslateAfterSelect"
-              ></label>
             </div>
-          </div>
-          <div class="row">
-            <div class="column">
+            <div class="switch-row">
+              <label
+                for="translate-after-dbl-click"
+                class="switch-label i18n"
+                data-i18n-name="TranslateAfterDblClick"
+              ></label>
               <input
                 type="checkbox"
                 setting-type="switch"
@@ -456,16 +443,13 @@
                 class="switch"
                 id="translate-after-dbl-click"
               />
-              <span class="space"></span>
-              <label
-                for="translate-after-dbl-click"
-                class="checked-label i18n"
-                data-i18n-name="TranslateAfterDblClick"
-              ></label>
             </div>
-          </div>
-          <div class="row">
-            <div class="column">
+            <div class="switch-row">
+              <label
+                for="cancel-text-selection"
+                class="switch-label i18n"
+                data-i18n-name="CancelTextSelection"
+              ></label>
               <input
                 type="checkbox"
                 setting-type="switch"
@@ -473,20 +457,15 @@
                 class="switch"
                 id="cancel-text-selection"
               />
-              <span class="space"></span>
-              <label
-                for="cancel-text-selection"
-                class="checked-label i18n"
-                data-i18n-name="CancelTextSelection"
-              ></label>
             </div>
           </div>
-        </div>
+        </section>
       </div>
       <footer>
         <a
           href="https://github.com/tbdavid2019/chrome-EdgeTranslate333"
-          target="_blank" rel="noreferrer"
+          target="_blank"
+          rel="noreferrer"
         >
           https://github.com/tbdavid2019/chrome-EdgeTranslate333
         </a>

@@ -311,6 +311,8 @@ function setupWebRequestListener({ cache, probeCache, config, logInfo, logWarn }
         return { dispose: () => {}, ok: false };
     }
 
+    const pendingTimers = new Set();
+
     const listener = (details) => {
         try {
             if (details.frameId !== 0 || typeof details.url !== "string") return;
@@ -325,9 +327,11 @@ function setupWebRequestListener({ cache, probeCache, config, logInfo, logWarn }
             probeCache?.set(details.url, entry);
 
             if (isPdf && !isDownload) {
-                setTimeout(() => {
+                const timerId = setTimeout(() => {
+                    pendingTimers.delete(timerId);
                     void redirectToViewer(details.tabId, details.url, config, { logInfo, logWarn });
                 }, config.redirectDelayMs);
+                pendingTimers.add(timerId);
             } else if (isDownload) {
                 logInfo?.(`PDF download detected and left untouched: ${details.url}`);
             }
@@ -348,6 +352,10 @@ function setupWebRequestListener({ cache, probeCache, config, logInfo, logWarn }
         return {
             ok: true,
             dispose: () => {
+                for (const timerId of pendingTimers) {
+                    clearTimeout(timerId);
+                }
+                pendingTimers.clear();
                 try {
                     chrome.webRequest.onHeadersReceived.removeListener(listener);
                 } catch (_) {

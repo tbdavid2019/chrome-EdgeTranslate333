@@ -25,6 +25,20 @@ export function normalizeViewerUrl(href) {
     }
   }
 
+  // Reject unsafe protocols on the primary file parameter.
+  if (file) {
+    try {
+      const fileUrl = new URL(file, url.href);
+      if (!["http:", "https:", "file:", "blob:"].includes(fileUrl.protocol)) {
+        file = null;
+        params.delete("file");
+      }
+    } catch {
+      file = null;
+      params.delete("file");
+    }
+  }
+
   return {
     href: url.href,
     file,

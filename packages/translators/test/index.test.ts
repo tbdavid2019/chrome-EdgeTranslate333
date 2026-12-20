@@ -4,6 +4,8 @@ const HYBRID_TRANSLATOR = new HybridTranslator(
     {
         translators: ["BingTranslate", "GoogleTranslate"],
         selections: {
+            sourceLanguage: "BingTranslate",
+            targetLanguage: "BingTranslate",
             originalText: "BingTranslate",
             mainMeaning: "BingTranslate",
             tPronunciation: "BingTranslate",

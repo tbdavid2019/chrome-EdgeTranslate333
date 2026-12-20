@@ -144,15 +144,17 @@ html[data-page-theme="dark"] #viewer .textLayer span::selection {
 /* 스크롤바 */
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-thumb { background: var(--et-border); border-radius: 8px; }
-*::-webkit-scrollbar-thumb:hover { background: #3a4150; }
+*::-webkit-scrollbar-thumb:hover { background: #2a4a68; }
 
 /* Explicit theme overrides via attribute */
 html[data-theme="dark"] {
+  color-scheme: dark;
   --et-bg: #122b43;
   --et-elev: #193751;
   --et-text: #f5f0e4;
   --et-muted: #c2cdd2;
   --et-border: #36536a;
+  --et-accent-text: #ffb010;
 
   /* Bridge PDF.js variables to our palette */
   --toolbar-bg-color: var(--et-elev);
@@ -169,11 +171,13 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="light"] {
+  color-scheme: light;
   --et-bg: #f7f2e8;
   --et-elev: #fffdf7;
   --et-text: #18324a;
   --et-muted: #52697a;
   --et-border: #ded5c3;
+  --et-accent-text: #a9471d;
 
   /* Bridge PDF.js variables to our palette */
   --toolbar-bg-color: var(--et-elev);
@@ -183,7 +187,7 @@ html[data-theme="light"] {
   --menuitem-fg-color: var(--et-text);
   --menuitem-hover-bg-color: rgba(224, 165, 43, 0.16);
   --menu-button-border-color: var(--et-border);
-  --menu-button-focus-outline-color: var(--et-accent);
+  --menu-button-focus-outline-color: var(--et-accent-text);
   --separator-color: var(--et-border);
   --dialog-button-bg-color: rgba(0, 0, 0, 0.04);
   --textarea-bg-color: var(--et-elev);

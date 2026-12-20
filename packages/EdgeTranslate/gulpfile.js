@@ -10,7 +10,13 @@ const webpack_stream = require("webpack-stream");
 const zip = require("gulp-zip");
 const terser = require("gulp-terser");
 const eslint = require("gulp-eslint");
-const mergeStream = require("merge-stream");
+const { finished } = require("stream/promises");
+
+function waitForStreams(streams) {
+    return Promise.all(
+        streams.map((stream) => finished(stream.resume()))
+    );
+}
 const minimist = require("minimist");
 const spawn = require("child_process").spawn;
 const crypto = require("crypto");
@@ -103,7 +109,7 @@ function clean() {
 function packToZip() {
     let match_dir = `./build/${browser}/**/*`;
     let packageName = `edge_translate_${browser}.zip`;
-    return gulp.src(match_dir).pipe(zip(packageName)).pipe(gulp.dest("./build/"));
+    return gulp.src(match_dir, { encoding: false }).pipe(zip(packageName)).pipe(gulp.dest("./build/"));
 }
 
 /** Copy release artifacts to the visible repository-level output folder. */
@@ -329,23 +335,25 @@ function packStatic() {
 
         // non-js static files
         let staticOtherFiles = gulp
-            .src("./static/**/!(*.js)", { base: "static" })
+            .src("./static/**/!(*.js)", { base: "static", encoding: false })
             .pipe(gulp.dest(output_dir));
 
         // pdf.js viewer assets under ./web/**
         let webAssets = gulp
             .src([
                 "./web/**",
+                "!./web/**/*.map",
+                "!./web/**/*.sync-conflict-*",
                 "!./web/cmaps/**",
                 "!./web/standard_fonts/**",
                 "!./web/wasm/**",
                 "!./web/iccs/**",
-            ], { base: "." })
+            ], { base: ".", encoding: false })
             .pipe(gulp.dest(output_dir));
 
         // pdf.js core files to build/ (sibling to web/), mirroring official layout
         let pdfjsCore = gulp
-            .src("../../node_modules/pdfjs-dist/build/*.mjs", { base: "../../node_modules/pdfjs-dist" })
+            .src("../../node_modules/pdfjs-dist/build/*.mjs", { base: "../../node_modules/pdfjs-dist", encoding: false })
             .pipe(gulp.dest(`${output_dir}build/`));
 
         // PDF.js loads these optional font, CMap, ICC and WASM resources at
@@ -356,12 +364,12 @@ function packStatic() {
                 "../../node_modules/pdfjs-dist/standard_fonts/**/*",
                 "../../node_modules/pdfjs-dist/wasm/**/*",
                 "../../node_modules/pdfjs-dist/iccs/**/*",
-            ], { base: "../../node_modules/pdfjs-dist" })
+            ], { base: "../../node_modules/pdfjs-dist", encoding: false })
             .pipe(gulp.dest(`${output_dir}web/`));
 
         const streams = [staticJSFiles, staticOtherFiles, webAssets, pdfjsCore, pdfjsAssets];
         if (googleJS) streams.push(googleJS);
-        return mergeStream(streams);
+        return waitForStreams(streams);
     }
     // static JS files except google JS; exclude entire google dir for non-Chrome
     let staticJSFiles = gulp
@@ -374,23 +382,25 @@ function packStatic() {
 
     // non-js static files; exclude entire google dir for non-Chrome
     let staticOtherFiles = gulp
-        .src(["./static/**/!(*.js)", "!./static/google/**"], { base: "static" })
+        .src(["./static/**/!(*.js)", "!./static/google/**"], { base: "static", encoding: false })
         .pipe(gulp.dest(output_dir));
 
     // pdf.js viewer assets under ./web/**
     let webAssets = gulp
         .src([
             "./web/**",
+            "!./web/**/*.map",
+            "!./web/**/*.sync-conflict-*",
             "!./web/cmaps/**",
             "!./web/standard_fonts/**",
             "!./web/wasm/**",
             "!./web/iccs/**",
-        ], { base: "." })
+        ], { base: ".", encoding: false })
         .pipe(gulp.dest(output_dir));
 
     // pdf.js core files to build/
     let pdfjsCore = gulp
-        .src("../../node_modules/pdfjs-dist/build/*.mjs", { base: "../../node_modules/pdfjs-dist" })
+        .src("../../node_modules/pdfjs-dist/build/*.mjs", { base: "../../node_modules/pdfjs-dist", encoding: false })
         .pipe(gulp.dest(`${output_dir}build/`));
 
     let pdfjsAssets = gulp
@@ -399,12 +409,12 @@ function packStatic() {
             "../../node_modules/pdfjs-dist/standard_fonts/**/*",
             "../../node_modules/pdfjs-dist/wasm/**/*",
             "../../node_modules/pdfjs-dist/iccs/**/*",
-        ], { base: "../../node_modules/pdfjs-dist" })
+        ], { base: "../../node_modules/pdfjs-dist", encoding: false })
         .pipe(gulp.dest(`${output_dir}web/`));
 
     const streams = [staticJSFiles, staticOtherFiles, webAssets, pdfjsCore, pdfjsAssets];
     if (googleJS) streams.push(googleJS);
-    return mergeStream(streams);
+    return waitForStreams(streams);
 }
 /**
  * End private tasks' definition

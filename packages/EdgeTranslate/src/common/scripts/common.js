@@ -7,14 +7,16 @@ import { logInfo } from "./logger.js";
  * @param {String} url
  */
 function getDomain(url) {
-    if (url) {
-        let URL_PATTERN = /.+:\/+([\w.-]+).*/;
-        let groups = url.match(URL_PATTERN);
-        if (groups) {
-            return groups[1];
-        }
+    if (!url) return "";
+    try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "file:") return "";
+        return parsed.hostname;
+    } catch {
+        const URL_PATTERN = /.+:\/+([\w.-]+).*/;
+        const groups = url.match(URL_PATTERN);
+        return groups ? groups[1] : "";
     }
-    return "";
 }
 
 /**

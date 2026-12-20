@@ -64,12 +64,10 @@ async function loadVoices() {
     // Fallback timeout in case event never fires
     setTimeout(() => {
       const list = speechSynthesis.getVoices() || [];
-      if (!voicesLoaded && list.length) {
+      if (!voicesLoaded) {
         cachedVoices = list;
         voicesLoaded = true;
         speechSynthesis.removeEventListener?.("voiceschanged", onVoices);
-        resolve(list);
-      } else if (!voicesLoaded) {
         resolve(list);
       }
     }, 1000);
@@ -416,6 +414,25 @@ export default function ResultPanel() {
 
   // flag whether the user set to resize document body when panel is resized in fixed display mode
   const resizePageFlag = useRef(false);
+  const scrollRafRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+    };
+  }, []);
+
+  useEvent(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !open || event.defaultPrevented) return;
+      setOpen(false);
+    },
+    window,
+  );
 
   /**
    * V2 원본과 동일한 bounds 업데이트 함수 복원
@@ -839,8 +856,24 @@ export default function ResultPanel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentType]);
 
-  // Update drag bounds when users scroll the page
-  useEvent("scroll", updateBounds, window);
+  // Update drag bounds when users scroll the page (rAF-throttled, passive)
+  useEvent(
+    "scroll",
+    () => {
+      if (scrollRafRef.current) return;
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = null;
+        moveablePanelRef.current?.setBounds?.({
+          left: window.pageXOffset,
+          top: window.pageYOffset,
+          right: window.pageXOffset + window.innerWidth,
+          bottom: window.pageYOffset + window.innerHeight,
+        });
+      });
+    },
+    window,
+    { passive: true },
+  );
 
   // Update the drag bounds and size when the size of window has changed
   useEvent("resize", windowResizeHandler, window);
@@ -1173,7 +1206,6 @@ export default function ResultPanel() {
                       >
                         {availableTranslators?.map((translator) => (
                           <Dropdown.Item
-                            role="button"
                             key={translator}
                             eventKey={translator}
                           >
@@ -1185,7 +1217,6 @@ export default function ResultPanel() {
                         <HeadIcon
                           type="button"
                           aria-label={chrome.i18n.getMessage("Settings")}
-                          role="button"
                           title={chrome.i18n.getMessage("Settings")}
                           onClick={() => channel.emit("open_options_page")}
                           data-testid="SettingIcon"
@@ -1194,10 +1225,10 @@ export default function ResultPanel() {
                         </HeadIcon>
                         <HeadIcon
                           type="button"
+                          aria-pressed={Boolean(panelFix)}
                           aria-label={chrome.i18n.getMessage(
                             panelFix ? "UnfixResultFrame" : "FixResultFrame",
                           )}
-                          role="button"
                           title={chrome.i18n.getMessage(
                             panelFix ? "UnfixResultFrame" : "FixResultFrame",
                           )}
@@ -1214,7 +1245,6 @@ export default function ResultPanel() {
                         <HeadIcon
                           type="button"
                           aria-label={chrome.i18n.getMessage("CloseResultFrame")}
-                          role="button"
                           title={chrome.i18n.getMessage("CloseResultFrame")}
                           onClick={() => setOpen(false)}
                           data-testid="CloseIcon"
@@ -1227,7 +1257,20 @@ export default function ResultPanel() {
                       <SimpleBar ref={simplebarRef}>
                         {contentType === "LOADING" && <Loading />}
                         {contentType === "RESULT" && <Result {...content} />}
-                        {contentType === "ERROR" && <Error {...content} />}
+                        {contentType === "ERROR" && (
+                          <Error
+                            {...content}
+                            onRetry={() => {
+                              const retryText =
+                                (typeof content?.error?.errorAct?.text === "string" &&
+                                  content.error.errorAct.text) ||
+                                window.translateResult?.originalText;
+                              if (retryText) {
+                                channel.request("translate", { text: retryText });
+                              }
+                            }}
+                          />
+                        )}
                       </SimpleBar>
                     </Body>
                   </Fragment>
@@ -1388,6 +1431,7 @@ const Head = styled.div`
   flex: 0 0 auto;
   overflow: visible;
   cursor: grab;
+  touch-action: none;
 `;
 
 const HeadIcons = styled.div`
@@ -1425,7 +1469,9 @@ const HeadIcon = styled.button`
     transition: color 0.2s linear;
   }
 
-  &:hover svg { color: ${colors.clay}; }
+  &:hover svg {
+    color: ${(props) => (props.theme?.isDark ? colors.saffron : colors.clay)};
+  }
 `;
 
 const Body = styled.div`
@@ -1439,7 +1485,7 @@ const Body = styled.div`
   justify-content: flex-start;
   align-items: center;
   overflow-x: hidden;
-  overflow-y: overlay;
+  overflow-y: auto;
   overscroll-behavior: contain;
   flex-grow: 1;
   flex-shrink: 1;

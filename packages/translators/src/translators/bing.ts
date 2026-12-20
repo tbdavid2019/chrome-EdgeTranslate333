@@ -669,8 +669,17 @@ class BingTranslator {
             keyof typeof this.TTS_LAN_CODE;
         const reader = this.READERS[lanCode];
         const ttsLanCode = this.TTS_LAN_CODE[lanCode];
+        if (!reader || !ttsLanCode) {
+            throw new Error(`Unsupported Bing TTS language: ${language}`);
+        }
+        const escapedText = String(text)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/'/g, "&apos;")
+            .replace(/"/g, "&quot;");
         const speedValue = speed === "fast" ? "-10.00%" : "-30.00%";
-        return `<speak version='1.0' xml:lang='${ttsLanCode}'><voice xml:lang='${ttsLanCode}' xml:gender='${reader[1]}' name='${reader[2]}'><prosody rate='${speedValue}'>${text}</prosody></voice></speak>`;
+        return `<speak version='1.0' xml:lang='${ttsLanCode}'><voice xml:lang='${ttsLanCode}' xml:gender='${reader[1]}' name='${reader[2]}'><prosody rate='${speedValue}'>${escapedText}</prosody></voice></speak>`;
     }
 
     /**
@@ -916,7 +925,9 @@ class BingTranslator {
              * 205: tokens need to be updated
              */
             // Guard: Sometimes Bing returns HTML (anti-bot) with 200 OK. Detect non-JSON and retry after token refresh.
-            const contentType = (response.headers && (response.headers["content-type"] || response.headers["Content-Type"])) || "";
+            const contentType = String(
+                (response.headers && (response.headers["content-type"] || response.headers["Content-Type"])) || ""
+            );
             if (typeof response.data === "string") {
                 const body = response.data as string;
                 if (/text\/html/i.test(contentType) || /<html|<!DOCTYPE/i.test(body)) {

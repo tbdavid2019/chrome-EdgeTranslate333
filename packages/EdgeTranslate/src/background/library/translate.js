@@ -366,19 +366,8 @@ class TranslatorManager {
 
         // to test whether the current tab can receive message(display results)
         await this.channel.requestToTab(tabId, "check_availability").catch(async () => {
-            const shouldOpenNoticePage = await new Promise((resolve) => {
-                // The page is a local file page
-                if (/^file:\/\.*/.test(tabs[0].url)) {
-                    // Note: chrome.extension.isAllowedFileSchemeAccess is not available in Manifest v3
-                    // For now, we'll assume file scheme access is not available and show the notice page
-                    if (confirm(chrome.i18n.getMessage("PermissionRemind"))) {
-                        chrome.tabs.create({
-                            url: `chrome://extensions/?id=${chrome.runtime.id}`,
-                        });
-                        resolve(false);
-                    } else resolve(true);
-                } else resolve(true);
-            });
+            // In MV3 service workers window.confirm is unavailable; show the notice page directly.
+            const shouldOpenNoticePage = true;
             if (!shouldOpenNoticePage) {
                 tabId = -1;
                 return;
@@ -497,18 +486,14 @@ class TranslatorManager {
                 }
             }
 
-            // Debounce burst calls of same key within a window
             const translatorId = this.DEFAULT_TRANSLATOR;
-            const key = this.makeTranslateKey(text, sl, tl, translatorId);
-            const now = Date.now();
-            if (
-                this.lastTranslateKey === key &&
-                now - this.lastTranslateAt < this.cacheOptions.debounceWindowMs
-            ) {
-                // Skip duplicate immediate calls; relying on cache/inflight
+            const translator = this.TRANSLATORS[translatorId];
+            if (!translator) {
+                throw new Error(`Translator "${translatorId}" is not available.`);
             }
+            const key = this.makeTranslateKey(text, sl, tl, translatorId);
             this.lastTranslateKey = key;
-            this.lastTranslateAt = now;
+            this.lastTranslateAt = Date.now();
 
             // Try translation cache first
             let result = this.getTranslationFromCache(text, sl, tl, translatorId);
@@ -516,7 +501,7 @@ class TranslatorManager {
                 if (this.inflightTranslate.has(key)) {
                     result = await this.inflightTranslate.get(key);
                 } else {
-                    const promise = this.TRANSLATORS[translatorId]
+                    const promise = translator
                         .translate(text, sl, tl)
                         .then((res) => {
                             if (res) this.rememberTranslation(text, sl, tl, translatorId, res);
@@ -651,7 +636,7 @@ class TranslatorManager {
             });
         }
 
-        this.TRANSLATORS[this.DEFAULT_TRANSLATOR].stopPronounce();
+        this.TRANSLATORS[this.DEFAULT_TRANSLATOR]?.stopPronounce?.();
     }
 
     /**
@@ -693,8 +678,11 @@ class TranslatorManager {
         this.clearCaches();
 
         // If current default translator does not support new language setting, update it.
-        if (!new Set(availableTranslators).has(selectedTranslator)) {
-            selectedTranslator = availableTranslators[1];
+        if (!new Set(availableTranslators).has(selectedTranslator) && availableTranslators.length > 0) {
+            selectedTranslator =
+                availableTranslators.length > 1
+                    ? availableTranslators[1]
+                    : availableTranslators[0];
             chrome.storage.sync.set({ DefaultTranslator: selectedTranslator });
         }
 
@@ -705,12 +693,13 @@ class TranslatorManager {
         });
 
         // Inform result frame to update options.
-        promiseTabs.query({ active: true, currentWindow: true }).then((tabs) =>
+        promiseTabs.query({ active: true, currentWindow: true }).then((tabs) => {
+            if (typeof tabs?.[0]?.id !== "number") return;
             this.channel.emitToTabs(tabs[0].id, "update_translator_options", {
                 selectedTranslator,
                 availableTranslators,
-            })
-        );
+            });
+        });
     }
 
     /**

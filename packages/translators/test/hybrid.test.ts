@@ -5,6 +5,8 @@ describe("hybrid translator api", () => {
         {
             translators: ["GoogleTranslate"],
             selections: {
+                sourceLanguage: "GoogleTranslate",
+                targetLanguage: "GoogleTranslate",
                 originalText: "GoogleTranslate",
                 mainMeaning: "GoogleTranslate",
                 tPronunciation: "GoogleTranslate",

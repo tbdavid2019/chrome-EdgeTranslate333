@@ -108,18 +108,22 @@ class DeepLTranslator {
         try {
             const iframe = this.createIframe();
             const result = await new Promise<string>((resolve, reject) => {
+                let listener: (msg: MessageEvent) => void;
                 /**
                  * Prevent infinitely waiting for the result.
                  */
                 const timeoutId = setTimeout(() => {
+                    window.removeEventListener("message", listener);
                     reject({ status: 408, errorMsg: "Request timeout!" });
                 }, 10000);
 
                 /**
                  * Wait for the iframe to send back translate result.
                  */
-                const listener = (msg: MessageEvent) => {
-                    if (!msg.data.type || msg.data.type !== "edge_translate_deepl_response") return;
+                listener = (msg: MessageEvent) => {
+                    if (msg.origin !== "https://www.deepl.com") return;
+                    if (!msg.data || typeof msg.data !== "object") return;
+                    if (msg.data.type !== "edge_translate_deepl_response") return;
 
                     window.removeEventListener("message", listener);
                     clearTimeout(timeoutId);
