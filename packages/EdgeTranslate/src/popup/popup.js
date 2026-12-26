@@ -234,10 +234,50 @@ function saveOption(key, value) {
 /**
  * 需要对页面中的元素添加事件监听时，请在此函数中添加
  */
+const translateImeState = {
+  composing: false,
+  lastCompositionEndAt: -Infinity,
+  blockSubmitUntil: -Infinity,
+};
+
+function isTranslateImeComposing(event) {
+  if (translateImeState.composing) return true;
+  if (
+    event &&
+    (event.isComposing ||
+      event.keyCode === 229 ||
+      event.which === 229 ||
+      event.key === "Process")
+  ) {
+    return true;
+  }
+  const elapsed = Date.now() - translateImeState.lastCompositionEndAt;
+  return elapsed >= 0 && elapsed < 120;
+}
+
 function addEventListener() {
-  document
-    .getElementById("translate-form")
-    .addEventListener("submit", translateSubmit);
+  const formEl = document.getElementById("translate-form");
+  const inputEl = document.getElementById("translate_input");
+  if (inputEl) {
+    inputEl.addEventListener("compositionstart", () => {
+      translateImeState.composing = true;
+      translateImeState.blockSubmitUntil = -Infinity;
+    });
+    inputEl.addEventListener("compositionend", () => {
+      translateImeState.composing = false;
+      translateImeState.lastCompositionEndAt = Date.now();
+    });
+    inputEl.addEventListener("blur", () => {
+      translateImeState.composing = false;
+    });
+    inputEl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && isTranslateImeComposing(event)) {
+        event.preventDefault();
+        translateImeState.blockSubmitUntil = Date.now() + 120;
+      }
+    });
+  }
+  formEl.addEventListener("submit", translateSubmit);
   document
     .getElementById("setting-switch")
     .addEventListener("click", settingSwitch);
@@ -254,6 +294,17 @@ function addEventListener() {
  */
 function translateSubmit(event) {
   event.preventDefault();
+  const now = Date.now();
+  if (
+    translateImeState.composing ||
+    now < translateImeState.blockSubmitUntil ||
+    (now - translateImeState.lastCompositionEndAt >= 0 &&
+      now - translateImeState.lastCompositionEndAt < 120)
+  ) {
+    translateImeState.blockSubmitUntil = -Infinity;
+    return;
+  }
+  translateImeState.blockSubmitUntil = -Infinity;
   const inputEl = document.getElementById("translate_input");
   const hintEl = document.getElementById("hint_message");
   let content = inputEl.value;
