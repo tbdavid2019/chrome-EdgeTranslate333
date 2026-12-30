@@ -47,7 +47,7 @@
   },
   "overrides": {
     "css-what": "8.1.0",
-    "minimatch": "11.0.10",
+    "minimatch": "^11.0.25",
     "decode-uri-component": "0.5.1",
     "basic-ftp": "6.2.4",
     "form-data": "2.5.6",
