@@ -78,6 +78,7 @@
     "ws@8": "8.23.0",
     "jest-chrome": {
       "jest": "$jest"
-    }
+    },
+    "domutils": "4.1.2"
   }
 }
